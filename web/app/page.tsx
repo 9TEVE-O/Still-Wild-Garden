@@ -148,7 +148,7 @@ export default function Home() {
         <p className="chapter-caption">{garden ? scene.caption : "One seed. Then it’s out of your hands."}</p>
       </div>
       <div className="weather chrome"><Cloud size={17} strokeWidth={1.4} /><div><span>Under a quiet sky</span><small>{garden ? "Quietly becoming" : "Everything is still"}</small></div></div>
-      <GardenViewport garden={garden} now={now + offset} />
+      <GardenViewport garden={garden} now={now + offset} interactive={!immersive} />
       <AmbientSky />
       <div className="garden-backtype" aria-hidden="true"><span>STILL</span><span>WILD</span></div>
       <div className="world-caption chrome"><span className="coordinate">{garden ? `SW · ${garden.seed.toString(16).slice(0, 6).toUpperCase()}` : "SW · ORIGIN"}</span><span className="world-caption-rule" /><span>{garden ? scene.note : "The smallest things hold entire worlds."}</span></div>

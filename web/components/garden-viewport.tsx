@@ -14,7 +14,7 @@ function distance(a: CameraPoint, b: CameraPoint) { return Math.hypot(a.x - b.x,
 function midpoint(a: CameraPoint, b: CameraPoint): CameraPoint { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
 
 // View coordinates are ephemeral. Neither gestures nor a ResizeObserver write world state.
-export function GardenViewport({ garden, now }: { garden: Garden | null; now: number }) {
+export function GardenViewport({ garden, now, interactive = true }: { garden: Garden | null; now: number; interactive?: boolean }) {
   const viewport = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, CameraPoint>());
   const pinch = useRef<Pinch | null>(null);
@@ -33,18 +33,37 @@ export function GardenViewport({ garden, now }: { garden: Garden | null; now: nu
     setView(value);
   }, [size]);
 
+  const clearPointers = useCallback(() => {
+    const el = viewport.current;
+    const active = [...pointers.current.keys()];
+    pointers.current.clear();
+    pinch.current = null;
+    for (const id of active) {
+      if (el?.hasPointerCapture(id)) el.releasePointerCapture(id);
+    }
+  }, []);
+
+  const reset = useCallback(() => {
+    clearPointers();
+    commit(INITIAL_CAMERA);
+    setMoveOpen(false);
+  }, [clearPointers, commit]);
+
+  useEffect(() => {
+    if (!interactive) reset();
+  }, [interactive, reset]);
+
   useEffect(() => {
     const el = viewport.current;
     if (!el) return;
-    const resize = new ResizeObserver(() => commit(current.current));
+    let lastSize = size();
+    const resize = new ResizeObserver(() => {
+      const nextSize = size();
+      if (lastSize.width !== nextSize.width || lastSize.height !== nextSize.height) clearPointers();
+      lastSize = nextSize;
+      commit(current.current);
+    });
     resize.observe(el);
-    const clearPointers = () => {
-      for (const id of pointers.current.keys()) {
-        if (el.hasPointerCapture(id)) el.releasePointerCapture(id);
-      }
-      pointers.current.clear();
-      pinch.current = null;
-    };
     const visibility = () => { if (document.hidden) clearPointers(); };
     window.addEventListener("blur", clearPointers);
     document.addEventListener("visibilitychange", visibility);
@@ -54,12 +73,12 @@ export function GardenViewport({ garden, now }: { garden: Garden | null; now: nu
       document.removeEventListener("visibilitychange", visibility);
       clearPointers();
     };
-  }, [commit]);
+  }, [clearPointers, commit, size]);
 
   function zoom(nextScale: number) {
     const next = zoomCamera(current.current, nextScale, { x: 0, y: 0 }, size());
-    commit(next);
-    if (next.scale === 1) setMoveOpen(false);
+    if (next.scale === 1) reset();
+    else commit(next);
   }
 
   function move(dx: number, dy: number) {
@@ -67,7 +86,9 @@ export function GardenViewport({ garden, now }: { garden: Garden | null; now: nu
   }
 
   function onPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
+    // At 1x, leave touch scrolling and browser pinch-zoom alone. The labelled
+    // zoom control opts into the garden's own gestures, as does keyboard zoom.
+    if (!interactive || current.current.scale <= 1 || (e.pointerType === "mouse" && e.button !== 0)) return;
     // Ignore a third pointer rather than disrupting an established two-finger pinch.
     if (pointers.current.size >= 2) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -101,24 +122,22 @@ export function GardenViewport({ garden, now }: { garden: Garden | null; now: nu
       const anchor = { x: centre.x - rect.left - rect.width / 2, y: centre.y - rect.top - rect.height / 2 };
       const gesture = pinch.current;
       const scale = Math.min(MAX_CAMERA_ZOOM, Math.max(1, gesture.scale * distance(a, b) / gesture.distance));
-      commit(clampCamera({
-        scale,
-        x: anchor.x - gesture.world.x * scale,
-        y: anchor.y - gesture.world.y * scale,
-      }, size()));
+      if (scale === 1) reset();
+      else commit({ scale, x: anchor.x - gesture.world.x * scale, y: anchor.y - gesture.world.y * scale });
     }
   }
 
   function onPointerEnd(e: ReactPointerEvent<HTMLDivElement>) {
-    pointers.current.delete(e.pointerId);
+    if (!pointers.current.delete(e.pointerId)) return;
     if (pointers.current.size < 2) pinch.current = null;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   }
 
   function onKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
+    if (!interactive) return;
     if (e.key === "+" || e.key === "=") { e.preventDefault(); zoom(current.current.scale + .25); }
     else if (e.key === "-") { e.preventDefault(); zoom(current.current.scale - .25); }
-    else if (e.key === "0") { e.preventDefault(); commit(INITIAL_CAMERA); }
+    else if (e.key === "0" || (e.key === "Escape" && current.current.scale > 1)) { e.preventDefault(); reset(); }
     else if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key) && current.current.scale > 1) {
       e.preventDefault();
       commit(panCamera(current.current, e.key === "ArrowRight" ? -32 : e.key === "ArrowLeft" ? 32 : 0, e.key === "ArrowDown" ? -32 : e.key === "ArrowUp" ? 32 : 0, size()));
@@ -126,9 +145,10 @@ export function GardenViewport({ garden, now }: { garden: Garden | null; now: nu
   }
 
   return <>
-    <p id="garden-camera-help" className="sr-only">Pinch with two fingers to zoom. Drag to explore while zoomed. The zoom and move buttons work without touch gestures. When the garden is focused, use the arrow keys to move, plus and minus to zoom, or zero to reset.</p>
+    <p id="garden-camera-help" className="sr-only">Use Zoom in to explore the garden with pinch or drag. At the original size, the page scrolls and zooms normally. The zoom and move buttons work without touch gestures. With the garden focused, use arrow keys to move, plus or minus to zoom, and zero or Escape to reset.</p>
     <div
-      ref={viewport} className="garden-viewport" role="region" tabIndex={0}
+      ref={viewport} className="garden-viewport" role="region" tabIndex={interactive ? 0 : undefined}
+      data-exploring={interactive && view.scale > 1}
       aria-label="Explore the living garden" aria-describedby="garden-camera-help"
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd} onKeyDown={onKeyDown}
@@ -137,10 +157,10 @@ export function GardenViewport({ garden, now }: { garden: Garden | null; now: nu
         <GardenCanvas garden={garden} now={now} />
       </div>
     </div>
-    <div className="garden-view-controls chrome" role="group" aria-label="Garden zoom controls">
+    {interactive && <div className="garden-view-controls chrome" role="group" aria-label="Garden zoom controls">
       <button type="button" className="view-button" aria-label="Zoom in to garden" title="Zoom in" disabled={view.scale >= MAX_CAMERA_ZOOM} onClick={() => zoom(current.current.scale + .35)}><Plus size={18} /></button>
       <button type="button" className="view-button" aria-label="Zoom out of garden" title="Zoom out" disabled={view.scale <= 1} onClick={() => zoom(current.current.scale - .35)}><Minus size={18} /></button>
-      <button type="button" className="view-button" aria-label="Reset garden view" title="Reset view" disabled={view.scale === 1 && view.x === 0 && view.y === 0} onClick={() => { commit(INITIAL_CAMERA); setMoveOpen(false); }}><RotateCcw size={15} /></button>
+      <button type="button" className="view-button" aria-label="Reset garden view" title="Reset view" disabled={view.scale === 1 && view.x === 0 && view.y === 0} onClick={reset}><RotateCcw size={15} /></button>
       {view.scale > 1 && <>
         <button type="button" className="view-button" aria-label="Move garden without dragging" aria-expanded={moveOpen} title="Move garden" onClick={() => setMoveOpen(v => !v)}><Move size={17} /></button>
         {moveOpen && <div className="garden-pan-pad" id="garden-pan-pad" role="group" aria-label="Move the zoomed garden">
@@ -150,6 +170,6 @@ export function GardenViewport({ garden, now }: { garden: Garden | null; now: nu
           <button type="button" className="view-button pan-down" aria-label="Explore downwards" onClick={() => move(0, -38)}><ArrowDown size={17} /></button>
         </div>}
       </>}
-    </div>
+    </div>}
   </>;
 }
