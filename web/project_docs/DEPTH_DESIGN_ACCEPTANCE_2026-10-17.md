@@ -42,7 +42,7 @@ The radial cut-out does not automatically follow the garden subject when a user 
 - Zoom clamps to 1–2.8×. At exactly 1×, x/y return to the **exact origin**.
 - Translation is bounded by the current *untransformed* viewport size; a ResizeObserver re-clamps after rotation/split-screen resize.
 - Pointer capture is tracked per pointer ID. Blur and document-hidden events clear stale gestures. Third fingers are ignored until an active pair ends; losing one finger resets the pinch anchor but retains the remaining pointer for drag.
-- Dedicated view region has `touch-action:none`; navigation outside that region retains ordinary browser behaviour. Native browser magnification over the garden region itself is affected and needs an accessibility review.
+- At 1× the garden uses `touch-action:auto` and does not capture touch, so page scrolling and browser zoom remain available. **Zoom in** (or keyboard zoom) activates garden pinch and pan. Reset or **Just watch** returns to the original view. Rotation, focus loss, or hiding the page clears stale captures. [PR #40](https://github.com/9TEVE-O/Still-Wild-Garden/pull/40) merged this behaviour to GitHub; the camera is not on the public Site.
 - Named zoom controls and arrow keys provide alternatives to pinch. At greater than 1×, an optional directional control pad enables one-pointer, non-dragging navigation.
 - Bubble mode remains a separate overlay; no changes were made to its saved position or pointer handlers.
 
@@ -81,4 +81,4 @@ Guidance targets (not certified results): WCAG 2.2 AA 1.4.3, 1.4.10, 1.4.11, 2.1
 
 ## Current recommendation
 
-**REQUIRES REVISION / DEVICE EVIDENCE before owner publication review.** Source-level remediation is in place on PR #19; no Site publication, branch merge, environment change, garden data mutation or authoritative-world change was performed. Record the latest GitHub CI head/result in `VALIDATION.md` after execution. No performance or browser screenshots may be asserted from repository source alone.
+**DEVICE EVIDENCE REQUIRED before camera publication.** PR #19 and [PR #40](https://github.com/9TEVE-O/Still-Wild-Garden/pull/40) are merged in GitHub. [web CI](https://github.com/9TEVE-O/Still-Wild-Garden/actions/runs/49397459228) passed geometry and simulated pointer-handler checks. Physical Galaxy Chrome gestures, contrast, screen-reader behaviour and real viewport checks remain open. The live Site is version 4, without the camera.

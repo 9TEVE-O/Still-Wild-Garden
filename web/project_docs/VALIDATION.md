@@ -1,5 +1,13 @@
 # Validation evidence — 2026-09-26
 
+## Release and camera verification — 15 December 2026 (Darwin)
+
+- **Growth:** v3 was published to the original Site; served atlas and unchanged garden record were checked. See [issue #18](https://github.com/9TEVE-O/Still-Wild-Garden/issues/18). Independent blind day-7/40/400 ordering was deferred, not passed.
+- **Foliage and sky:** v4 is live. Desktop Chrome rendered the update; the JavaScript served matched the checked build and the atlas and saved garden were unchanged. Physical Android and low-end performance are not verified.
+- **Camera:** [PR #40](https://github.com/9TEVE-O/Still-Wild-Garden/pull/40) merged to GitHub, not Sites. [web CI](https://github.com/9TEVE-O/Still-Wild-Garden/actions/runs/49397459228) passed camera geometry and simulated pointer handlers. The isolated v4-based candidate built with only the existing public routes; the local browser preview timed out. Before considering release, use an isolated fixture to check 320px and 390px and test on Galaxy Chrome: scroll from the garden at 1×; Zoom in, pinch and pan; rotate, Reset and Just watch; verify scrolling resumes and Bubble opens and exits. Record the candidate and real device/browser result.
+
+Older sections describe the state at the date of each check.
+
 | Check | Observed result | Scope |
 |---|---|---|
 | TypeScript `tsc --noEmit` | PASS | Full authored TypeScript |

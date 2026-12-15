@@ -1,9 +1,14 @@
 STATE_SCHEMA_VERSION: 1
 LAST_COMPLETED_STAGE: Original 24-hour absence review executed (INCONCLUSIVE); scheduler provenance specimen recorded (narrow PASS)
-CURRENT_ACTIVE_STAGE: Five-stage growth layer built in web/ source (candidate, unpublished); no absence window running; original checkpoint preserved
-NEXT_PERMITTED_STAGE: Growth layer: blind ordering test, then owner decision to publish through Sites. Background proof: view-closure control before any second 24-hour window, per background-proof/project_docs/CURRENT_BUILD_STATE.md. Preserve both gardens
+CURRENT_ACTIVE_STAGE: Public Site v4 (growth, foliage and sky); camera merged in GitHub only; original absence checkpoint preserved
+NEXT_PERMITTED_STAGE: Private camera fixture and physical Galaxy check before any camera publication. Background proof remains separate; preserve both gardens
 
-Updated: 13 October 2026, Australia/Darwin.
+Updated: 15 December 2026, Australia/Darwin.
+
+- **Public Site:** Five-stage growth published as v3 ([issue #18](https://github.com/9TEVE-O/Still-Wild-Garden/issues/18)); foliage and sky published as v4, active on the original URL. Stored garden identity and growth atlas checked unchanged during the v4 update. v3 is the rollback target. Blind stage ordering was deferred, not passed.
+- **GitHub:** [PR #40](https://github.com/9TEVE-O/Still-Wild-Garden/pull/40) merged the camera fix to main. No camera preview or production publication is recorded. Use only the camera/UI delta on the v4 Sites source for isolated testing; do not ship the full repository, which includes separate proof routes.
+
+Entries below are dated development records, not the live release status.
 
 ## Legacy application
 
