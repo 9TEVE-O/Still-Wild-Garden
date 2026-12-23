@@ -6,7 +6,7 @@ Root navigation summary; detailed runtime contracts remain authoritative.
 | Path | Stack / purpose | Storage |
 |---|---|---|
 | web/ | Public pixel garden; Next 16.4.5, React 19.2.9, TypeScript, vinext/Workers; Node 24 and pnpm 11.25.0 in CI | Separate D1; versioned seed and portable modes |
-| background-proof/ | Private Darwin scheduled proof; TypeScript/Workers, finite-state keeper; Node 24 and pnpm 11.25.0 in CI | Separate D1; immutable proof and run records |
+| background-proof/ | Private Darwin scheduled proof; TypeScript/Workers, finite-state keeper; Node 24 and pnpm 11.25.0 in CI | Separate D1; immutable proof checkpoints; mutable run records (running to succeeded or failed) |
 | src/stillwild/ | Experimental Python >=3.11 (CI 3.12), FastAPI, Pydantic, Uvicorn; API and worker; opt-in Wild | SQLite/WAL; isolated real and simulated evidence |
 
 ## Directory structure
@@ -17,7 +17,7 @@ Root navigation summary; detailed runtime contracts remain authoritative.
 - .github/workflows/: revision-specific CI and scheduler receipts.
 
 ## Core invariants
-- No observation-only persistent mutations; preserve original seed, birth time and version 1 compatibility.
+- Observation must not alter persistent garden reality; preserve original seed, birth time and version 1 compatibility. The private proof may record observation evidence in view_sessions and view_events without altering garden reality.
 - No cross-runtime data or authority mixing; no simulation presented as real-weather proof.
 - Scheduled outcomes and slot markers atomic; bounded catch-up; duplicate attempts do not duplicate consequences.
 - No live data mutation for tests. Use isolated fixtures.
