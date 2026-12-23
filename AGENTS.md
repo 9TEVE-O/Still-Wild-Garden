@@ -19,3 +19,15 @@ The original proof checkpoint `absence-check-001` began at 2026-10-04T07:27:51.3
 For a GitHub-only task, update this repository without publishing either managed Site. A requested Site change uses the Sites workflow and its exact original project_id. Never use the proof app's private-boundary writer as a public endpoint.
 
 Keep requirements, source, local tests, deployed observations and complete acceptance separate. A tick label, ping, stored timestamp or passing unit test alone does not establish 24-hour absence. docs/audits/2026-10-05/ owns the bounded Project Auditor record and its limitations. Current native evidence supports committed progress; full absence, personal-user isolation and Android device acceptance remain open.
+
+## State-aware engineering protocol (2026-12-24)
+
+Before code or change proposals, read root ARCHITECTURE.md, DECISION_LOG.md, KNOWN_FAILURES.md and PROJECT_STATE.md, then the applicable runtime contracts above. Resolve actual branch/HEAD and inspect working changes. Recover missing originals before asking the owner; stop affected work if essential evidence cannot be recovered. Reconcile conflicts using dated source evidence and explicit owner authority, never by silently overwriting approvals.
+
+- Execute one bounded next step; preserve LOCKED decisions. Do not reopen completed work without new contradictory evidence or explicit instruction.
+- Prefer targeted diffs and existing mechanisms. Do not repeat recorded failures under the same conditions; retain regression tests.
+- State the immediate next step and plan in at most three bullets. Lead with useful engineering output and disclose blockers.
+- Run applicable verification commands; record actual results, exact tested revision, environment and evidence links. If unable to run, mark NOT RUN. Distinguish local, CI, hosted and physical acceptance.
+- Never treat a document, plan, suggested command, merge or deployment as proof of an untested outcome. Respect the existing protected data and publication boundaries.
+- At step end update PROJECT_STATE.md (under 100 lines) with verified completion or interrupted state and one next step. Update DECISION_LOG.md only for actual decisions with authority and supersession; update KNOWN_FAILURES.md only for observed failures and evidence. Update ARCHITECTURE.md only for real structural changes. Keep canonical runtime records aligned; do not create competing copies.
+- Read back saved changes and check the diff. On interrupted or uncertain writes, recover current state before retrying. Do not claim a save or completion without evidence.
