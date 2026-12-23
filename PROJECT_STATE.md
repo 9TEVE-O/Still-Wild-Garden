@@ -1,10 +1,12 @@
 # Project State
 
 **Last updated:** 2026-12-24 (ACST)
-**Inspected main baseline:** `458e24b378b3e7164447f707b46ac4fa5928dd9f` (not the self-referential SHA of this document; resolve HEAD each session)
+**Inspected main baseline:** `5df66e0c6104065d60f8f47fa120d82c3dc9927b` (not the self-referential SHA of this document; resolve HEAD each session)
 **Current objective:** Validate the merged camera correction in an isolated public-v4 fixture before any camera publication.
 
 ## Last completed step
+- Continuity files merged in PR #42; post-merge CI [51444339877](https://github.com/9TEVE-O/Still-Wild-Garden/actions/runs/51444339877) passed at `5df66e0c6104065d60f8f47fa120d82c3dc9927b`.
+- CodeRabbit review 6487343691: three source-confirmed documentation corrections prepared in follow-up branch; final CI and merge pending. No runtime changes or publication.
 - Main baseline: security hygiene commit (LICENSE); GitHub Actions [50621481757](https://github.com/9TEVE-O/Still-Wild-Garden/actions/runs/50621481757) reported success at this exact SHA.
 - Public camera correction merged in PR #40; physical acceptance remains open.
 - Latest recorded public release: v4, with v3 rollback target; not freshly observed today.
